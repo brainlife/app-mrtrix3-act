@@ -214,6 +214,34 @@ product.json       summary shown on brainlife.io
 
 ## Troubleshooting
 
+### Tensor fitting validity
+
+The tensor stage uses a separate mask containing only brain-mask voxels whose
+selected diffusion measurements are all finite and include at least one positive
+value. This check runs after optional shell selection. It does not change the
+tracking mask, diffusion intensities, fitted model, or settings for retained voxels.
+
+The task saves `tensor_fit_valid_mask.nii.gz`, `tensor_fit_excluded_mask.nii.gz`,
+and `tensor_fit_qc.json`. Excluded voxels are zero outside the tensor-fit mask;
+these zeros represent missing estimates, not measured zero anisotropy. Downstream
+comparisons should use the validity masks. The report records the selected model,
+volume count, exclusion reasons, and nonfinite-output counts. An empty valid mask
+or any remaining nonfinite tensor, kurtosis, or scalar value inside it fails the
+task before tractography. Tensor QC also appears in `product.json` under
+`tensor.meta.tensor_fit_qc` so Brainlife retains it with tensor metadata.
+
+Before releasing this branch as a Brainlife App version, append the two output
+definitions in `tensor-fit.outputs.json` to that version's existing outputs.
+Enable archiving for both new outputs in the execution settings and any existing
+pipeline rules. They store the validity and exclusion masks as separate `neuro/mask` datasets.
+The existing `neuro/tensor` datatype does not include these files, so leaving
+them only in the task directory is not a durable archival arrangement. Keep the
+existing three output definitions unchanged.
+
+Run the regression suite with `python3 tests/test_tensor_guard.py` in an environment
+containing MRtrix3 3.0_RC3. The tests use synthetic data and Python's standard
+library. A complete affected ACT case must also pass before release.
+
 - **`iFOD2 Probabilistic tracking timed out with settings ...`**: a single `tckgen` run hit the time limit before reaching the requested count. Lower `num_fibers` or the number of lmax and curvature combinations.
 - **`Incorrect count. Tractography failed.`**: the merged tractogram has fewer streamlines than requested. Check the log for the `tckgen` run that fell short and adjust the tracking parameters.
 - **Part of the brain is cut off in the tissue segmentation**: if the T1-weighted image is already skull-stripped, set `premask` so that `5ttgen` is run with `-premasked`.

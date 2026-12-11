@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tensor_fit_valid_mask",
+    "datatype": "5a281aee2c214c9ba83ce620",
+    "datatype_tags": [],
+    "output_on_root": true,
+    "archive": true,
+    "files": {
+      "mask": "tensor_fit_valid_mask.nii.gz"
+    }
+  },
+  {
+    "id": "tensor_fit_excluded_mask",
+    "datatype": "5a281aee2c214c9ba83ce620",
+    "datatype_tags": [],
+    "output_on_root": true,
+    "archive": true,
+    "files": {
+      "mask": "tensor_fit_excluded_mask.nii.gz"
+    }
+  }
+]

@@ -253,60 +253,11 @@ fi
 
 echo "Expecting $TOTAL streamlines in track.tck."
 
-## check if $TENSOR_FIT shell exists in the data and subset data if it does, otherwise ignore
-if [ ! -z $TENSOR_FIT ]; then
+## Fit tensors with a separate signal-validity mask; keep the tracking mask unchanged.
+./fit_tensor.sh "${difm}.mif" "${mask}.mif" "$MS" "$TENSOR_FIT" "$NCORE" "$BVALS" "$EB0"
 
-    ## look for the requested shell
-    TFE=`echo $BVALS | grep -o $TENSOR_FIT`
-
-    ## if it finds it
-    if [ ! -z $TFE ]; then
-    echo "Requested b-value for fitting the tensor, $TENSOR_FIT, exists within the data."
-    echo "Extracting b-${TENSOR_FIT} shell for tensor fit..."    
-    dwiextract ${difm}.mif ${difm}_ten.mif -bzero -shell ${EB0}${TENSOR_FIT} -force -nthreads $NCORE -quiet
-    dift=${difm}_ten
-    else
-    echo "Requested b-value for fitting the tensor, $TENSOR_FIT, does not exist within the data."
-    echo "The single-shell tensor fit will be ignored; the tensor will be fit across all b-values."
-    dift=${difm}
-    TENSOR_FIT=''
-    fi
-
-else
-
-    ## just pass the data forward
-    dift=${difm}
-    
-fi    
-
-## fit the tensor
-if [ $MS -eq 0 ]; then
-
-    ## estimate single shell tensor
-    echo "Fitting tensor model..."
-    dwi2tensor -mask ${mask}.mif ${dift}.mif dt.mif -bvalue_scaling false -force -nthreads $NCORE -quiet
-
-else
-
-    ## if single shell tensor is requested, fit it
-    if [ ! -z $TENSOR_FIT ]; then
-
-    ## fit the requested single shell tensor for the multishell data
-    echo "Fitting single-shell b-value $TENSOR_FIT tensor model..."
-    dwi2tensor -mask ${mask}.mif ${dift}.mif dt.mif -bvalue_scaling false -force -nthreads $NCORE -quiet
-
-    else
-
-    ## estimate multishell tensor w/ kurtosis and b-value scaling
-    echo "Fitting multi-shell tensor model..."
-    dwi2tensor -mask ${mask}.mif ${dift}.mif -dkt dk.mif dt.mif -bvalue_scaling true -force -nthreads $NCORE -quiet
-
-    fi
-
-fi
-
-## create tensor metrics either way
-tensor2metric -mask ${mask}.mif -adc md.mif -fa fa.mif -ad ad.mif -rd rd.mif -cl cl.mif -cp cp.mif -cs cs.mif dt.mif -force -nthreads $NCORE -quiet
+## Preserve tensor QC in Brainlife's dataset metadata as well as the task files.
+jq -n --slurpfile qc tensor_fit_qc.json '{tensor: {meta: {tensor_fit_qc: $qc[0]}}}' > product.json
 
 echo "Creating 5-Tissue-Type (5TT) tracking mask..."
 5ttgen fsl ${anat}.mif 5tt.mif -nocrop -sgm_amyg_hipp -tempdir ./tmp -force $([ "$PREMASK" == "true" ] && echo "-premasked") -nthreads $NCORE -quiet
