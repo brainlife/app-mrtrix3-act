@@ -1,7 +1,6 @@
-#/bin/bash
-## stuff from jobheader.sh
-#PBS -N mrtrix3_act
+#!/bin/bash
+#PBS -N act_tensor_qc
 #PBS -V
 
-echo "Tracking data..."
-time singularity exec -e docker://brainlife/mrtrix3:3.0_RC3 ./mrtrix3_tracking.sh
+echo "Running the ACT tensor-only diagnostic for registration QC."
+exec singularity exec -e docker://brainlife/mrtrix3:3.0_RC3 ./tensor_only.sh
