@@ -218,7 +218,7 @@ product.json       summary shown on brainlife.io
 - **`Incorrect count. Tractography failed.`**: the merged tractogram has fewer streamlines than requested. Check the log for the `tckgen` run that fell short and adjust the tracking parameters.
 - **Part of the brain is cut off in the tissue segmentation**: if the T1-weighted image is already skull-stripped, set `premask` so that `5ttgen` is run with `-premasked`.
 - **The DWI must contain b=0 volumes**; single- and multi-shell data are both supported. For multi-shell data, `tensor_fit` selects the shell used for the tensor fit; if that b-value is not present, all shells are used.
-- **Tensor maps in `tensor/` from older runs**: before this was fixed, branch `1.4` copied `fa.nii.gz` into every file of the `tensor/` folder (md, ad, rd, cl, cp, cs, tensor and kurtosis were all FA). Tensor datasets made by earlier runs of this branch are affected; rerun the App, or use the top-level maps (`md.nii.gz`, `rd.nii.gz`, …) from the task folder, which were always correct.
+- **Tensor maps in `tensor/` from older runs**: before this was fixed, branches `1.4` and `1.5` copied `fa.nii.gz` into every file of the `tensor/` folder (md, ad, rd, cl, cp, cs, tensor and kurtosis were all FA). Tensor datasets made by earlier runs of this branch are affected; rerun the App, or use the top-level maps (`md.nii.gz`, `rd.nii.gz`, …) from the task folder, which were always correct.
 
 Run `bash tests/test_tensor_outputs.sh` to check the tensor output copies (no MRtrix3 or data needed).
 
