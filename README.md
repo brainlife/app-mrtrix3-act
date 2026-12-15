@@ -47,7 +47,7 @@ Runs the same RACE-Track code as the MRtrix3 ACT App (FSL bet mask, 5ttgen fsl, 
 | Output | Datatype | Description |
 |---|---|---|
 | `tracking` | `neuro/track/tck` | Ensemble tractogram (track.tck) merging the streamlines from every requested algorithm, lmax and curvature. |
-| `tensor` | `neuro/tensor` | Tensor-model outputs (fa, md, ad, rd, cl, cp, cs, tensor and kurtosis files). Note: in this branch the code copies fa.nii.gz into every file of this folder, so only fa is correct. |
+| `tensor` | `neuro/tensor` | Tensor-model outputs (fa, md, ad, rd, cl, cp, cs, tensor and kurtosis files). |
 | `csd` | `neuro/csd` | CSD fibre orientation distributions per lmax (lmaxN.nii.gz), normalised when norm is true. |
 
 <details>
@@ -93,7 +93,7 @@ Builds a brain mask with FSL bet, a five-tissue-type image with 5ttgen fsl, fits
 | Output | Datatype | Description |
 |---|---|---|
 | `tracking` | `neuro/track/tck` | Ensemble tractogram (track.tck) merging the streamlines from every requested algorithm, lmax and curvature. |
-| `tensor` | `neuro/tensor` | Tensor-model outputs (fa, md, ad, rd, cl, cp, cs, tensor and kurtosis files). Note: in this branch the code copies fa.nii.gz into every file of this folder, so only fa is correct. |
+| `tensor` | `neuro/tensor` | Tensor-model outputs (fa, md, ad, rd, cl, cp, cs, tensor and kurtosis files). |
 | `csd` | `neuro/csd` | CSD fibre orientation distributions per lmax (lmaxN.nii.gz), normalised when norm is true. |
 
 <details>
@@ -218,7 +218,9 @@ product.json       summary shown on brainlife.io
 - **`Incorrect count. Tractography failed.`**: the merged tractogram has fewer streamlines than requested. Check the log for the `tckgen` run that fell short and adjust the tracking parameters.
 - **Part of the brain is cut off in the tissue segmentation**: if the T1-weighted image is already skull-stripped, set `premask` so that `5ttgen` is run with `-premasked`.
 - **The DWI must contain b=0 volumes**; single- and multi-shell data are both supported. For multi-shell data, `tensor_fit` selects the shell used for the tensor fit; if that b-value is not present, all shells are used.
-- **Tensor maps in `tensor/`**: on branch `1.4` the code copies `fa.nii.gz` into every file of the `tensor/` folder, so only `tensor/fa.nii.gz` is correct there. The individual maps written at the top level (`md.nii.gz`, `rd.nii.gz`, …) are correct.
+- **Tensor maps in `tensor/` from older runs**: before this was fixed, branch `1.4` copied `fa.nii.gz` into every file of the `tensor/` folder (md, ad, rd, cl, cp, cs, tensor and kurtosis were all FA). Tensor datasets made by earlier runs of this branch are affected; rerun the App, or use the top-level maps (`md.nii.gz`, `rd.nii.gz`, …) from the task folder, which were always correct.
+
+Run `bash tests/test_tensor_outputs.sh` to check the tensor output copies (no MRtrix3 or data needed).
 
 ## Citing
 
